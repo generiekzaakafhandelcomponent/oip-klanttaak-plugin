@@ -16,9 +16,9 @@
 
 package com.ritense.valtimoplugins.oipklanttaak.service
 
-import com.fasterxml.jackson.databind.JsonNode
 import com.ritense.objectenapi.client.ObjectGeometry
 import com.ritense.objectenapi.client.ObjectRecord
+import tools.jackson.databind.JsonNode
 import java.time.LocalDate
 
 internal fun ObjectRecord.copy(

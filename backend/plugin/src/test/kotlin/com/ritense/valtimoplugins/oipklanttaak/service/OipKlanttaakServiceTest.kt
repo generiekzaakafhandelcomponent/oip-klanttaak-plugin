@@ -16,7 +16,6 @@
 
 package com.ritense.valtimoplugins.oipklanttaak.service
 
-import com.fasterxml.jackson.databind.node.TextNode
 import com.ritense.objectenapi.ObjectenApiPlugin
 import com.ritense.objectenapi.client.ObjectRecord
 import com.ritense.objectenapi.client.ObjectRequest
@@ -53,6 +52,7 @@ import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import org.operaton.bpm.engine.delegate.DelegateExecution
 import org.operaton.bpm.engine.delegate.DelegateTask
+import tools.jackson.databind.node.StringNode
 import java.net.URI
 import java.time.LocalDate
 import java.time.OffsetDateTime
@@ -239,9 +239,9 @@ class OipKlanttaakServiceTest {
             )
 
             assertThat(captor.firstValue.size).isEqualTo(3)
-            assertThat(captor.firstValue["doc:/firstname"]).isEqualTo(TextNode.valueOf("John Patrick"))
-            assertThat(captor.firstValue["doc:/lastname"]).isEqualTo(TextNode.valueOf("Smith"))
-            assertThat(captor.firstValue["doc:/email"]).isEqualTo(TextNode.valueOf("john.p.smith@test.com"))
+            assertThat(captor.firstValue["doc:/firstname"]).isEqualTo(StringNode.valueOf("John Patrick"))
+            assertThat(captor.firstValue["doc:/lastname"]).isEqualTo(StringNode.valueOf("Smith"))
+            assertThat(captor.firstValue["doc:/email"]).isEqualTo(StringNode.valueOf("john.p.smith@test.com"))
         }
 
         argumentCaptor<ObjectRequest>().let { captor ->
