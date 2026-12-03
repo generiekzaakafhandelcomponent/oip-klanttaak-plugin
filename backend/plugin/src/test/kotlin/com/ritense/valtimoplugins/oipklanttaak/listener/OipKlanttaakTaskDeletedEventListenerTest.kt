@@ -64,7 +64,7 @@ class OipKlanttaakTaskDeletedEventListenerTest {
                 processLinkService = processLinkServiceMock,
                 pluginService = pluginServiceMock,
                 oipKlanttaakService = oipKlanttaakServiceMock,
-                buildingBlockPluginConfigurationResolver = buildingBlockPluginConfigurationResolver
+                buildingBlockPluginConfigurationResolver = buildingBlockPluginConfigurationResolver,
             )
     }
 
@@ -105,6 +105,7 @@ class OipKlanttaakTaskDeletedEventListenerTest {
             klanttaakObjectUrl = eq(objectUrl()),
         )
     }
+
     @Test
     fun `onTaskDeleted should withdraw delegated task when link and stamped url are present`() {
         // given
