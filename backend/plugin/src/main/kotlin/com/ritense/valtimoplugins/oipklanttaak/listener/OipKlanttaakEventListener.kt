@@ -16,9 +16,6 @@
 
 package com.ritense.valtimoplugins.oipklanttaak.listener
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.module.kotlin.convertValue
 import com.ritense.authorization.AuthorizationContext
 import com.ritense.authorization.annotation.RunWithoutAuthorization
 import com.ritense.notificatiesapi.event.NotificatiesApiNotificationReceivedEvent
@@ -32,6 +29,7 @@ import com.ritense.plugin.service.PluginService
 import com.ritense.processdocument.domain.impl.OperatonProcessInstanceId
 import com.ritense.processdocument.service.ProcessDocumentService
 import com.ritense.valtimo.contract.case_.CaseDefinitionId
+import com.ritense.valtimo.contract.json.textOrNull
 import com.ritense.valtimo.operaton.domain.OperatonTask
 import com.ritense.valtimo.security.exceptions.TaskNotFoundException
 import com.ritense.valtimo.service.OperatonProcessService
@@ -43,6 +41,9 @@ import com.ritense.valtimoplugins.oipklanttaak.plugin.OipKlanttaakPlugin
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.context.event.EventListener
 import org.springframework.transaction.annotation.Transactional
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.module.kotlin.convertValue
 import java.net.URI
 import java.util.UUID
 
@@ -229,7 +230,7 @@ open class OipKlanttaakEventListener(
     private fun oipKlanttaakPluginConfigurationFor(objectManagement: ObjectManagement): PluginConfiguration? =
         pluginService
             .findPluginConfiguration(OipKlanttaakPlugin::class.java) { properties: JsonNode ->
-                properties.get(OBJECT_MANAGEMENT_CONFIGURATION_ID).textValue().equals(objectManagement.id.toString())
+                properties.get(OBJECT_MANAGEMENT_CONFIGURATION_ID).textOrNull().equals(objectManagement.id.toString())
             }.also {
                 if (it == null) {
                     logger.warn {

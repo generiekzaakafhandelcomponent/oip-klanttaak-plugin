@@ -35,7 +35,7 @@ open class OipKlanttaakTaskDeletedEventListener(
     private val processLinkService: ProcessLinkService,
     private val pluginService: PluginService,
     private val oipKlanttaakService: OipKlanttaakService,
-    private val buildingBlockPluginConfigurationResolver: BuildingBlockPluginConfigurationResolver
+    private val buildingBlockPluginConfigurationResolver: BuildingBlockPluginConfigurationResolver,
 ) {
     @Transactional
     @RunWithoutAuthorization
@@ -47,8 +47,10 @@ open class OipKlanttaakTaskDeletedEventListener(
 
         val oipLink =
             processLinkService
-                .getProcessLinks(task.processDefinitionId, task.taskDefinitionKey)
-                .filterIsInstance<PluginProcessLink>()
+                .getProcessLinks(
+                    requireNotNull(task.processDefinitionId) { "processDefinitionId returned null" },
+                    requireNotNull(task.taskDefinitionKey) { "taskDefinitionKey returned null" },
+                ).filterIsInstance<PluginProcessLink>()
                 .firstOrNull { it.pluginActionDefinitionKey == DELEGATE_TASK_ACTION }
                 ?: return
 
@@ -61,13 +63,19 @@ open class OipKlanttaakTaskDeletedEventListener(
             return
         }
 
-        val pluginConfigurationId = if (oipLink.pluginConfigurationReference.type == PluginConfigurationReferenceType.BUILDING_BLOCK) {
-            buildingBlockPluginConfigurationResolver.resolve(task, oipLink.pluginConfigurationReference.pluginDefinitionKey!!)
-        } else {
-            requireNotNull(oipLink.pluginConfigurationId) {
-                "Plugin configuration id is required for the delegate-task process link."
-            }.id
-        }
+        val pluginConfigurationId =
+            if (oipLink.pluginConfigurationReference.type ==
+                PluginConfigurationReferenceType.BUILDING_BLOCK
+            ) {
+                buildingBlockPluginConfigurationResolver.resolve(
+                    task,
+                    oipLink.pluginConfigurationReference.pluginDefinitionKey!!,
+                )
+            } else {
+                requireNotNull(oipLink.pluginConfigurationId) {
+                    "Plugin configuration id is required for the delegate-task process link."
+                }.id
+            }
 
         val oipKlanttaakPlugin = pluginService.createInstance<OipKlanttaakPlugin>(pluginConfigurationId!!)
 

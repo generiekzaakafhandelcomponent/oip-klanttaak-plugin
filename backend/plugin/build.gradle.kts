@@ -67,7 +67,7 @@ dependencies {
     testImplementation("com.ritense.valtimo:zaken-api")
 
     testImplementation("org.mockito.kotlin:mockito-kotlin:$mockitoKotlinVersion")
-    testImplementation("com.fasterxml.jackson.module:jackson-module-kotlin")
+    testImplementation("tools.jackson.module:jackson-module-kotlin")
 }
 
 apply(from = "gradle/publishing.gradle")

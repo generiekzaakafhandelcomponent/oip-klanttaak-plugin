@@ -16,11 +16,6 @@
 
 package com.ritense.valtimoplugins.oipklanttaak.service
 
-import com.fasterxml.jackson.core.JsonPointer
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.ObjectNode
-import com.fasterxml.jackson.module.kotlin.convertValue
 import com.ritense.authorization.AuthorizationContext
 import com.ritense.document.domain.patch.JsonPatchService
 import com.ritense.objectenapi.ObjectenApiPlugin
@@ -31,6 +26,7 @@ import com.ritense.objectmanagement.service.ObjectManagementService
 import com.ritense.objecttypenapi.ObjecttypenApiPlugin
 import com.ritense.plugin.service.PluginService
 import com.ritense.valtimo.contract.json.patch.JsonPatchBuilder
+import com.ritense.valtimo.contract.json.textOrNull
 import com.ritense.valtimo.service.OperatonTaskService
 import com.ritense.valtimoplugins.oipklanttaak.ProcessVariables
 import com.ritense.valtimoplugins.oipklanttaak.domain.Authorizee
@@ -50,6 +46,11 @@ import com.ritense.zakenapi.ZakenApiPlugin
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.operaton.bpm.engine.delegate.DelegateExecution
 import org.operaton.bpm.engine.delegate.DelegateTask
+import tools.jackson.core.JsonPointer
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.ObjectNode
+import tools.jackson.module.kotlin.convertValue
 import java.net.URI
 import java.time.LocalDate
 import java.time.OffsetDateTime
@@ -152,7 +153,10 @@ class OipKlanttaakService(
     ): Map<String, Any> {
         valueResolverService
             .resolveValues(
-                processInstanceId = delegateTask.processInstanceId,
+                processInstanceId =
+                    requireNotNull(
+                        delegateTask.processInstanceId,
+                    ) { "processInstanceId returned null" },
                 variableScope = delegateTask,
                 requestedValues = formDataMapping.map { it.value },
             ).let { resolvedValuesMap ->
@@ -255,7 +259,7 @@ class OipKlanttaakService(
                                                     zakenApiPluginByDocumentId(UUID.fromString(execution.businessKey))
                                                         .let { zakenApiPlugin ->
                                                             documentsNode
-                                                                .mapNotNull { it.textValue() }
+                                                                .mapNotNull { it.textOrNull() }
                                                                 .forEach { documentUrl ->
                                                                     zakenApiPlugin.linkDocumentToZaak(
                                                                         execution = execution,
